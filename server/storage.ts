@@ -6,9 +6,15 @@ import {
   type NewsletterSubscription,
   type InsertNewsletterSubscription,
   type AuditRequest,
-  type InsertAuditRequest
+  type InsertAuditRequest,
+  users,
+  contactInquiries,
+  newsletterSubscriptions,
+  auditRequests
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -122,4 +128,54 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export class DBStorage implements IStorage {
+  async getUser(id: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.id, id));
+    return result[0];
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.username, username));
+    return result[0];
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const result = await db.insert(users).values(insertUser).returning();
+    return result[0];
+  }
+
+  async createContactInquiry(inquiry: InsertContactInquiry): Promise<ContactInquiry> {
+    const result = await db.insert(contactInquiries).values(inquiry).returning();
+    return result[0];
+  }
+
+  async getAllContactInquiries(): Promise<ContactInquiry[]> {
+    return await db.select().from(contactInquiries).orderBy(desc(contactInquiries.createdAt));
+  }
+
+  async createNewsletterSubscription(subscription: InsertNewsletterSubscription): Promise<NewsletterSubscription> {
+    const existing = await db.select().from(newsletterSubscriptions).where(eq(newsletterSubscriptions.email, subscription.email));
+    
+    if (existing.length > 0) {
+      throw new Error("Email already subscribed");
+    }
+
+    const result = await db.insert(newsletterSubscriptions).values(subscription).returning();
+    return result[0];
+  }
+
+  async getAllNewsletterSubscriptions(): Promise<NewsletterSubscription[]> {
+    return await db.select().from(newsletterSubscriptions).orderBy(desc(newsletterSubscriptions.createdAt));
+  }
+
+  async createAuditRequest(request: InsertAuditRequest): Promise<AuditRequest> {
+    const result = await db.insert(auditRequests).values(request).returning();
+    return result[0];
+  }
+
+  async getAllAuditRequests(): Promise<AuditRequest[]> {
+    return await db.select().from(auditRequests).orderBy(desc(auditRequests.createdAt));
+  }
+}
+
+export const storage = new DBStorage();
