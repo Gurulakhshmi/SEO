@@ -1,8 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, TrendingUp, Users, Award } from "lucide-react";
 import heroImage from "@assets/generated_images/SEO_analytics_dashboard_visualization_87162b39.png";
+import { useState } from "react";
+import AuditRequestDialog from "./AuditRequestDialog";
+import { Link } from "wouter";
 
 export default function HeroSection() {
+  const [auditDialogOpen, setAuditDialogOpen] = useState(false);
   return (
     <section className="relative py-20 md:py-28 overflow-hidden">
       <div className="container mx-auto max-w-7xl px-6">
@@ -23,14 +27,17 @@ export default function HeroSection() {
             </div>
 
             <div className="flex flex-wrap gap-4">
-              <Button size="lg" className="gap-2" data-testid="button-free-audit">
+              <Button size="lg" className="gap-2" onClick={() => setAuditDialogOpen(true)} data-testid="button-free-audit">
                 Get Your Free SEO Audit
                 <ArrowRight className="w-4 h-4" />
               </Button>
-              <Button size="lg" variant="outline" data-testid="button-view-services">
-                View Our Services
-              </Button>
+              <Link href="/services">
+                <Button size="lg" variant="outline" data-testid="button-view-services">
+                  View Our Services
+                </Button>
+              </Link>
             </div>
+            <AuditRequestDialog open={auditDialogOpen} onOpenChange={setAuditDialogOpen} />
 
             <div className="grid grid-cols-3 gap-6 pt-4">
               <div className="space-y-1" data-testid="stat-clients">

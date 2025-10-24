@@ -1,7 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Mail, Phone } from "lucide-react";
+import { useState } from "react";
+import AuditRequestDialog from "./AuditRequestDialog";
 
 export default function CTASection() {
+  const [auditDialogOpen, setAuditDialogOpen] = useState(false);
   return (
     <section className="py-20 bg-primary text-primary-foreground">
       <div className="container mx-auto max-w-7xl px-6">
@@ -22,6 +25,7 @@ export default function CTASection() {
               size="lg" 
               variant="secondary"
               className="gap-2"
+              onClick={() => setAuditDialogOpen(true)}
               data-testid="button-cta-audit"
             >
               Get Free SEO Audit
@@ -36,6 +40,7 @@ export default function CTASection() {
               Schedule Consultation
             </Button>
           </div>
+          <AuditRequestDialog open={auditDialogOpen} onOpenChange={setAuditDialogOpen} />
 
           <div className="flex flex-wrap justify-center gap-8 pt-8 text-sm">
             <div className="flex items-center gap-2">

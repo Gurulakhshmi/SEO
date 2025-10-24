@@ -2,10 +2,12 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
+import AuditRequestDialog from "./AuditRequestDialog";
 
 export default function Header() {
   const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [auditDialogOpen, setAuditDialogOpen] = useState(false);
 
   const navItems = [
     { name: "Home", path: "/" },
@@ -41,10 +43,11 @@ export default function Header() {
           </nav>
 
           <div className="hidden md:flex items-center space-x-4">
-            <Button variant="default" data-testid="button-get-started">
+            <Button variant="default" onClick={() => setAuditDialogOpen(true)} data-testid="button-get-started">
               Get Free Audit
             </Button>
           </div>
+          <AuditRequestDialog open={auditDialogOpen} onOpenChange={setAuditDialogOpen} />
 
           <button
             className="md:hidden p-2"
@@ -69,7 +72,7 @@ export default function Header() {
                 </Button>
               </Link>
             ))}
-            <Button variant="default" className="w-full mt-4">
+            <Button variant="default" className="w-full mt-4" onClick={() => { setAuditDialogOpen(true); setMobileMenuOpen(false); }}>
               Get Free Audit
             </Button>
           </div>

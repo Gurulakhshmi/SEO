@@ -2,8 +2,50 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Facebook, Twitter, Linkedin, Instagram, MapPin } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useState } from "react";
+import { insertNewsletterSubscriptionSchema, type InsertNewsletterSubscription } from "@shared/schema";
 
 export default function Footer() {
+  const { toast } = useToast();
+  const [email, setEmail] = useState("");
+
+  const newsletterMutation = useMutation({
+    mutationFn: async (data: InsertNewsletterSubscription) => {
+      return await apiRequest("POST", "/api/newsletter/subscribe", data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Successfully subscribed!",
+        description: "You'll receive SEO tips and insights in your inbox.",
+      });
+      setEmail("");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Subscription failed",
+        description: error.message || "Please try again later.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleNewsletterSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const result = insertNewsletterSubscriptionSchema.safeParse({ email });
+    if (!result.success) {
+      toast({
+        title: "Invalid email",
+        description: "Please enter a valid email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+    newsletterMutation.mutate(result.data);
+  };
+
   const footerLinks = {
     services: [
       { name: "SEO Keyword Research", path: "/services" },
@@ -94,15 +136,23 @@ export default function Footer() {
             <p className="text-sm text-muted-foreground">
               Get SEO tips and insights delivered to your inbox
             </p>
-            <div className="flex gap-2">
+            <form onSubmit={handleNewsletterSubmit} className="flex gap-2">
               <Input 
                 type="email" 
                 placeholder="Your email"
                 className="flex-1"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 data-testid="input-newsletter-email"
               />
-              <Button data-testid="button-newsletter-subscribe">Subscribe</Button>
-            </div>
+              <Button 
+                type="submit" 
+                disabled={newsletterMutation.isPending}
+                data-testid="button-newsletter-subscribe"
+              >
+                {newsletterMutation.isPending ? "..." : "Subscribe"}
+              </Button>
+            </form>
           </div>
         </div>
 
